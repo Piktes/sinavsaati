@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sınav Sayacı</title>
+<style>
+  :root{
+    --beyaz:#ffffff; --metin:#2b2f3a; --gri:#8a93a6; --cizgi:#e4e8f0; --zemin:#fafbfd;
+    --yesil:#1f9d57; --yesil-bg:#e9f6ee;
+    --kirmizi:#e2231a; --kirmizi-bg:#fdeceb;
+    --sari:#d98e00; --sari-bg:#fdf4e3;
+    --lacivert:#0b1437;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Saira','Segoe UI',system-ui,Arial,sans-serif;
+    background:var(--beyaz);color:var(--metin);
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;padding:12px;
+  }
+  .card{
+    width:100%;max-width:380px;
+    border:1px solid var(--cizgi);border-radius:16px;
+    padding:22px 22px 20px;background:var(--beyaz);
+    box-shadow:0 6px 22px rgba(15,30,80,.06);
+  }
+  .durum{
+    text-align:center;font-size:14px;font-weight:700;letter-spacing:.02em;
+    padding:8px 0;margin-bottom:18px;border-radius:10px;
+    background:var(--cizgi);color:var(--gri);transition:.4s;
+  }
+  .durum.suruyor{background:var(--yesil-bg);color:var(--yesil)}
+  .durum.bekliyor{background:var(--sari-bg);color:var(--sari)}
+  .durum.bitti{background:var(--kirmizi-bg);color:var(--kirmizi)}
+
+  .krono-etiket{text-align:center;font-size:12px;letter-spacing:.04em;
+    color:var(--gri);margin-bottom:4px}
+  .krono{
+    text-align:center;font-variant-numeric:tabular-nums;
+    font-size:clamp(40px,12vw,56px);font-weight:700;line-height:1;
+    color:var(--lacivert);margin-bottom:22px;letter-spacing:.01em;
+  }
+  .satirlar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .kutu{background:var(--zemin);border:1px solid var(--cizgi);border-radius:11px;
+    padding:11px 8px;text-align:center}
+  .kutu .et{font-size:11px;letter-spacing:.02em;color:var(--gri)}
+  .kutu .dg{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px;color:var(--metin)}
+  .saat-satir{text-align:center;margin-top:12px;font-size:13px;color:var(--gri)}
+  .saat-satir b{color:var(--lacivert);font-variant-numeric:tabular-nums;font-size:17px;margin-left:4px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div id="durum" class="durum">Yükleniyor…</div>
+
+    <div class="krono-etiket" id="kronoEtiket">Geçen Süre</div>
+    <div class="krono" id="krono">00:00:00</div>
+
+    <div class="satirlar">
+      <div class="kutu"><div class="et">Başlangıç</div><div class="dg" id="baslangic">09:30</div></div>
+      <div class="kutu"><div class="et">Bitiş</div><div class="dg" id="bitis">12:50</div></div>
+    </div>
+
+    <div class="saat-satir">Güncel Saat:<b id="saat">--:--:--</b></div>
+  </div>
+
+<script>
+  // ===== AYARLAR =====
+  const BASLANGIC = {sa:9,  dk:30};
+  const BITIS     = {sa:12, dk:50};
+  // ===================
+  const ik = n => String(n).padStart(2,'0');
+  function bugunSaat(s){const d=new Date();d.setHours(s.sa,s.dk,0,0);return d;}
+  function sureMetin(ms){if(ms<0)ms=0;const t=Math.floor(ms/1000);
+    return ik(Math.floor(t/3600))+':'+ik(Math.floor((t%3600)/60))+':'+ik(t%60);}
+  function tik(){
+    const simdi=new Date(), bas=bugunSaat(BASLANGIC), bit=bugunSaat(BITIS);
+    document.getElementById('saat').textContent=ik(simdi.getHours())+':'+ik(simdi.getMinutes())+':'+ik(simdi.getSeconds());
+    const durum=document.getElementById('durum'),krono=document.getElementById('krono'),etiket=document.getElementById('kronoEtiket');
+    if(simdi<bas){durum.className='durum bekliyor';durum.textContent='Sınav Başlamadı';etiket.textContent='Başlamasına Kalan';krono.textContent=sureMetin(bas-simdi);}
+    else if(simdi<bit){durum.className='durum suruyor';durum.textContent='Sınav Devam Ediyor';etiket.textContent='Geçen Süre';krono.textContent=sureMetin(simdi-bas);}
+    else{durum.className='durum bitti';durum.textContent='Sınav Bitti';etiket.textContent='Toplam Süre';krono.textContent=sureMetin(bit-bas);}
+  }
+  document.getElementById('baslangic').textContent=ik(BASLANGIC.sa)+':'+ik(BASLANGIC.dk);
+  document.getElementById('bitis').textContent=ik(BITIS.sa)+':'+ik(BITIS.dk);
+  tik();setInterval(tik,1000);
+</script>
+</body>
+</html>
